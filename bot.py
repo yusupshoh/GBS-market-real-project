@@ -2,9 +2,9 @@ import asyncio
 import logging
 
 from aiogram import Bot, Dispatcher
-
+from aiogram.client.default import DefaultBotProperties
 from config.config import Config, load_config
-from src.handlers.users import echo
+from src.handlers.users import start
 
 logger = logging.getLogger(__name__)
 
@@ -19,11 +19,11 @@ async def main():
     logger.info("Starting bot")
 
     config: Config = load_config()
-
-    bot: Bot = Bot(token=config.tg_bot.token, parse_mode="HTML")
+    default_props = DefaultBotProperties(parse_mode="HTML")
+    bot: Bot = Bot(token=config.tg_bot.token, default=default_props)
     dp: Dispatcher = Dispatcher()
 
-    dp.include_router(echo.router)
+    dp.include_router(start.router)
 
     await bot.delete_webhook(drop_pending_updates=True)
     await dp.start_polling(bot)
